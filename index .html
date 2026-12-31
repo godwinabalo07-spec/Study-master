@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMaster Terminale D – Stadi Masta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-3xl mx-auto p-4 space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-xl font-bold text-indigo-400">Stadi Masta — Terminale D</h1>
+        <p class="text-xs text-slate-400">Tableau de bord • Pomodoro • Programme • Lecteur PDF</p>
+      </div>
+      <span id="status-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700">
+        Prêt
+      </span>
+    </header>
+
+    <!-- Minuteur Pomodoro -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-semibold text-base">Minuteur Pomodoro</h2>
+        <div class="flex gap-2">
+          <button onclick="setMode(25)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">25 min</button>
+          <button onclick="setMode(5)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Pause 5m</button>
+          <button onclick="setMode(45)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Bloc 45m</button>
+        </div>
+      </div>
+      <div id="timer-display" class="text-5xl font-mono font-bold text-center py-2 text-white">25:00</div>
+      <div class="flex justify-center gap-3">
+        <button id="toggle-btn" onclick="toggleTimer()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-medium text-sm">
+          Démarrer
+        </button>
+        <button onclick="resetTimer()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">
+          Réinitialiser
+        </button>
+      </div>
+    </section>
+
+    <!-- Tâches / Matières Terminale D -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h2 class="font-semibold text-base">Programme &amp; Révisions (Série D)</h2>
+      <form onsubmit="addTask(event)" class="flex flex-col sm:flex-row gap-2">
+        <select id="task-subject" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+          <option>Mathématiques</option>
+          <option>Physique-Chimie</option>
+          <option>SVT</option>
+          <option>Philosophie</option>
+          <option>Histoire-Géographie</option>
+          <option>Français</option>
+          <option>Anglais</option>
+        </select>
+        <input id="task-input" type="text" required placeholder="Ex: Chapitre suites numériques..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-medium">
+          Ajouter
+        </button>
+      </form>
+      <ul id="task-list" class="space-y-2"></ul>
+    </section>
+
+    <!-- Aperçu PDF local -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+      <h2 class="font-semibold text-base">Lire un PDF local</h2>
+      <input type="file" accept="application/pdf" onchange="loadPdf(event)" class="block w-full text-sm text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-slate-800 file:text-slate-100 hover:file:bg-slate-700" />
+      <iframe id="pdf-frame" class="w-full h-72 rounded-xl bg-slate-950 border border-slate-800 hidden"></iframe>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'stadi_masta_tasks_v1';
+    let duration = 25 * 60;
+    let remaining = duration;
+    let interval = null;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderTimer() {
+      document.getElementById('timer-display').textContent = formatTime(remaining);
+    }
+
+    function setMode(mins) {
+      clearInterval(interval);
+      interval = null;
+      duration = mins * 60;
+      remaining = duration;
+      document.getElementById('toggle-btn').textContent = 'Démarrer';
+      renderTimer();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('toggle-btn');
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+        btn.textContent = 'Reprendre';
+        return;
+      }
+      btn.textContent = 'Pause';
+      interval = setInterval(() => {
+        if (remaining > 0) {
+          remaining--;
+          renderTimer();
+        } else {
+          clearInterval(interval);
+          interval = null;
+          btn.textContent = 'Démarrer';
+          document.getElementById('status-badge').textContent = 'Session terminée !';
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(interval);
+      interval = null;
+      remaining = duration;
+      document.getElementById('toggle-btn').textContent = 'Démarrer';
+      renderTimer();
+    }
+
+    function getTasks() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveTasks(tasks) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      const tasks = getTasks();
+      list.innerHTML = '';
+      tasks.forEach((t, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between bg-slate-800/70 px-3 py-2 rounded-xl text-sm';
+        li.innerHTML = `
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${idx})" />
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-indigo-300">${t.subject}</span>
+            <span class="${t.done ? 'line-through text-slate-400' : ''}">${t.text}</span>
+          </label>
+          <button onclick="deleteTask(${idx})" class="text-rose-400 hover:text-rose-300 text-xs">Suppr.</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const subject = document.getElementById('task-subject').value;
+      const input = document.getElementById('task-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const tasks = getTasks();
+      tasks.unshift({ subject, text, done: false });
+      saveTasks(tasks);
+      input.value = '';
+      renderTasks();
+    }
+
+    function toggleTask(idx) {
+      const tasks = getTasks();
+      tasks[idx].done = !tasks[idx].done;
+      saveTasks(tasks);
+      renderTasks();
+    }
+
+    function deleteTask(idx) {
+      const tasks = getTasks();
+      tasks.splice(idx, 1);
+      saveTasks(tasks);
+      renderTasks();
+    }
+
+    function loadPdf(e) {
+      const file = e.target.files?.[0];
+      const frame = document.getElementById('pdf-frame');
+      if (!file) return;
+      frame.src = URL.createObjectURL(file);
+      frame.classList.remove('hidden');
+    }
+
+    renderTimer();
+    renderTasks();
+  </script>
+</body>
+</html>
