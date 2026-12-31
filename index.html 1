@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMaster Terminale D — Stadi Masta</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.6);
+    }
+    .tab-active {
+      background: rgba(99, 102, 241, 0.14);
+      color: #6366f1;
+    }
+    .dark .tab-active {
+      background: rgba(99, 102, 241, 0.22);
+      color: #a5b4fc;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Notification Toast (remplace alert()) -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-[90] hidden max-w-sm rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 shadow-xl text-sm font-medium flex items-center gap-2.5 border border-slate-700/40 dark:border-slate-200">
+    <span id="toast-icon">ℹ️</span>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">StudyMaster <span class="text-indigo-500">Terminale D</span></h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Stadi Masta • Cours, PDF hors ligne & Pomodoro</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="open-quick-pdf-btn" onclick="openAddPdfModal()" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Ajouter un PDF
+        </button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="Changer de thème" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-28 md:pb-12">
+
+    <!-- Navigation Tabs (Desktop & Tablet) -->
+    <nav class="hidden md:flex items-center gap-2 mb-6 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm w-fit">
+      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        📊 Tableau de bord
+      </button>
+      <button data-tab="subjects" onclick="switchTab('subjects')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        📚 Matières & PDF
+      </button>
+      <button data-tab="library" onclick="switchTab('library')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        🗂️ Bibliothèque PDF
+      </button>
+      <button data-tab="exercises" onclick="switchTab('exercises')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        ✏️ Exercices
+      </button>
+      <button data-tab="pomodoro" onclick="switchTab('pomodoro')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        ⏱️ Pomodoro
+      </button>
+      <button data-tab="goals" onclick="switchTab('goals')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+        ✅ Objectifs du jour
+      </button>
+    </nav>
+
+    <!-- Discreet Local Storage Banner -->
+    <div class="mb-6 flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/60 dark:border-indigo-900/60 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        <span>Tes PDF et cours sont stockés <strong>localement sur cet appareil (IndexedDB)</strong> pour rester disponibles même hors ligne.</span>
+      </div>
+      <button onclick="openAddPdfModal()" class="sm:hidden shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">+ PDF</button>
+    </div>
+
+    <!-- ================= TAB 1: DASHBOARD ================= -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- Top Stats Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Global Progress -->
+        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Progression globale</span>
+            <span class="text-indigo-500 font-bold text-lg" id="stat-progress-pct">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="stat-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="stat-progress-detail">0 sur 0 chapitres maîtrisés</p>
+        </div>
+
+        <!-- Chapters Breakdown -->
+        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Chapitres</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800" id="stat-chapters-total">0 total</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40">
+              <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400" id="stat-done">0</div>
+              <div class="text-[10px] font-medium text-emerald-700 dark:text-emerald-300">Maîtrisés</div>
+            </div>
+            <div class="p-2 rounded-2xl bg-amber-50 dark:bg-amber-950/40">
+              <div class="text-lg font-extrabold text-amber-600 dark:text-amber-400" id="stat-inprogress">0</div>
+              <div class="text-[10px] font-medium text-amber-700 dark:text-amber-300">En cours</div>
+            </div>
+            <div class="p-2 rounded-2xl bg-rose-50 dark:bg-rose-950/40">
+              <div class="text-lg font-extrabold text-rose-600 dark:text-rose-400" id="stat-todo">0</div>
+              <div class="text-[10px] font-medium text-rose-700 dark:text-rose-300">À réviser</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Time Today -->
+        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Temps d'étude du jour</span>
+            <span class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500">⏱️</span>
+          </div>
+          <div class="text-3xl font-extrabold tracking-tight mb-1" id="stat-study-time">0 min</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Incrémenté automatiquement par le Pomodoro</p>
+        </div>
+
+        <!-- Saved PDFs -->
+        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Supports PDF</span>
+            <span class="p-2 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-500">📄</span>
+          </div>
+          <div class="text-3xl font-extrabold tracking-tight mb-1" id="stat-pdf-count">0</div>
+          <button onclick="switchTab('library')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Ouvrir la bibliothèque →</button>
+        </div>
+
+        <!-- Exercises Progress -->
+        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm sm:col-span-2 lg:col-span-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exercices d'entraînement</span>
+              <div class="text-lg font-extrabold mt-0.5" id="stat-exercises-summary">0 / 0 corrigés</div>
+            </div>
+            <button onclick="switchTab('exercises')" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100">
+              Aller aux exercices →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subjects Quick Overview + Recent PDFs -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold">Avancement par matière</h2>
+            <button onclick="switchTab('subjects')" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Gérer tout →</button>
+          </div>
+          <div id="dashboard-subjects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold">Derniers PDF ajoutés</h2>
+            <button onclick="openAddPdfModal()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100">+ Ajouter</button>
+          </div>
+          <div id="dashboard-recent-pdfs" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: SUBJECTS & PDF ================= -->
+    <section id="tab-subjects" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold">Matières, Chapitres & PDF</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Programme Terminale D — ajoute tes chapitres et associe tes cours PDF.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openAddChapterModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold transition">
+            + Nouveau chapitre
+          </button>
+          <button onclick="openAddPdfModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+            + Ajouter un PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Subject Filter Pills -->
+      <div id="subject-filter-pills" class="flex flex-wrap gap-2"></div>
+
+      <!-- Chapters List Container -->
+      <div id="subjects-chapters-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ================= TAB 3: PDF LIBRARY ================= -->
+    <section id="tab-library" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold">Bibliothèque PDF / Cours</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Retrouve et lis tous tes fichiers PDF locaux et liens Google Drive.</p>
+        </div>
+        <button onclick="openAddPdfModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition w-fit">
+          + Ajouter un PDF / Lien
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+          </svg>
+          <input id="library-search" type="text" oninput="renderLibrary()" placeholder="Rechercher un PDF, un chapitre ou une matière..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+        </div>
+        <select id="library-subject-filter" onchange="renderLibrary()" class="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">Toutes les matières</option>
+        </select>
+      </div>
+
+      <!-- PDF Cards Grid -->
+      <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ================= TAB 3B: EXERCISES BY SUBJECT ================= -->
+    <section id="tab-exercises" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold">Exercices par matière</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Suis tes TD, sujets de bac et fiches d'entraînement (À faire, En cours, Corrigé).</p>
+        </div>
+        <button onclick="openAddExerciseModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition w-fit">
+          + Ajouter un exercice
+        </button>
+      </div>
+
+      <!-- Subject Filter Pills for Exercises -->
+      <div id="exercise-filter-pills" class="flex flex-wrap gap-2"></div>
+
+      <!-- Exercises List by Subject -->
+      <div id="exercises-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ================= TAB 4: POMODORO ================= -->
+    <section id="tab-pomodoro" class="tab-panel hidden">
+      <div class="max-w-xl mx-auto p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center">
+        <h2 class="text-xl font-extrabold mb-1">Minuteur Pomodoro</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Reste concentré — chaque session terminée s'ajoute au tableau de bord.</p>
+
+        <!-- Mode Selector -->
+        <div class="flex flex-wrap justify-center gap-2 mb-8">
+          <button onclick="setPomodoroMode(25, 5, 'Classique 25/5')" class="pomo-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300" data-mode="25">
+            25 min / 5 min
+          </button>
+          <button onclick="setPomodoroMode(50, 10, 'Intensif 50/10')" class="pomo-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800" data-mode="50">
+            50 min / 10 min
+          </button>
+          <button onclick="setPomodoroPhase('break')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
+            Mode Pause
+          </button>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="relative w-56 h-56 mx-auto mb-8 flex items-center justify-center rounded-full bg-gradient-to-br from-indigo-500/10 to-violet-500/10 border-4 border-indigo-500/20">
+          <div>
+            <div id="pomo-phase-label" class="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-1">Session de travail</div>
+            <div id="pomo-display" class="text-5xl font-extrabold tabular-nums tracking-tight">25:00</div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-center gap-3">
+          <button id="pomo-start-btn" onclick="startPomodoro()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition">
+            ▶ Démarrer
+          </button>
+          <button id="pomo-pause-btn" onclick="pausePomodoro()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition hidden">
+            ⏸ Pause
+          </button>
+          <button onclick="resetPomodoro()" class="px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition">
+            ↺ Réinitialiser
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: DAILY GOALS ================= -->
+    <section id="tab-goals" class="tab-panel hidden">
+      <div class="max-w-2xl mx-auto p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-xl font-extrabold">Objectifs du jour</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Planifie ton créneau du soir (18h00 – 20h30).</p>
+          </div>
+          <span id="goals-counter" class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300">0/0 faits</span>
+        </div>
+
+        <form onsubmit="addGoal(event)" class="flex gap-2 mb-5">
+          <input id="goal-input" type="text" placeholder="Ex: Faire 2 exercices de suites numériques (Maths)..." required class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+          <button type="submit" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            Ajouter
+          </button>
+        </form>
+
+        <div id="goals-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-2 grid grid-cols-6 gap-0.5">
+    <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn-mobile flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold">
+      <span class="text-base mb-0.5">📊</span>Accueil
+    </button>
+    <button data-tab="subjects" onclick="switchTab('subjects')" class="nav-btn-mobile flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold">
+      <span class="text-base mb-0.5">📚</span>Matières
+    </button>
+    <button data-tab="library" onclick="switchTab('library')" class="nav-btn-mobile flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold">
+      <span class="text-base mb-0.5">🗂️</span>PDF
+    </button>
+    <button data-tab="exercises" onclick="switchTab('exercises')" class="nav-btn-mobile flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold">
+      <span class="text-base mb-0.5">✏️</span>Exos
+    </button>
+    <button data-tab="pomodoro" onclick="switchTab('pomodoro')" class="nav-btn-mobile flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold">
+      <span class="text-base mb-0.5">⏱️</span>Timer
+    </button>
+    <button data-tab="goals" onclick="switchTab('goals')" class="nav-btn-mobile flex flex-col items-center py-1.5 rounded-xl text-[10px] font-semibold">
+      <span class="text-base mb-0.5">✅</span>Buts
+    </button>
+  </nav>
+
+  <!-- ================= MODAL: ADD PDF / LINK ================= -->
+  <div id="modal-add-pdf" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Ajouter un cours PDF</h3>
+        <button onclick="closeModal('modal-add-pdf')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="handleSavePdf(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Matière</label>
+            <select id="pdf-subject-select" onchange="populatePdfChapterOptions()" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Chapitre associé</label>
+            <select id="pdf-chapter-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Titre du document</label>
+          <input id="pdf-title-input" type="text" placeholder="Ex: Cours Complet Nombres Complexes" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"/>
+        </div>
+
+        <!-- Source Toggle -->
+        <div class="flex gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="source-local-btn" onclick="setPdfSourceType('local')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400">📁 Fichier PDF local</button>
+          <button type="button" id="source-link-btn" onclick="setPdfSourceType('link')" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-500">🔗 Lien externe (Drive)</button>
+        </div>
+
+        <div id="pdf-local-group">
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Sélectionner un fichier .pdf (stocké en IndexedDB)</label>
+          <input id="pdf-file-input" type="file" accept="application/pdf" class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 dark:file:bg-indigo-950/70 dark:file:text-indigo-300 hover:file:bg-indigo-100 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-3"/>
+        </div>
+
+        <div id="pdf-link-group" class="hidden">
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">URL du PDF ou Google Drive</label>
+          <input id="pdf-url-input" type="url" placeholder="https://drive.google.com/file/d/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"/>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-pdf')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD CHAPTER ================= -->
+  <div id="modal-add-chapter" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Nouveau chapitre</h3>
+        <button onclick="closeModal('modal-add-chapter')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="handleAddChapter(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Matière</label>
+          <select id="chapter-subject-select" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Nom du chapitre</label>
+          <input id="chapter-title-input" type="text" placeholder="Ex: Équations différentielles" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Priorité</label>
+            <select id="chapter-priority-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="Haute">Haute</option>
+              <option value="Moyenne" selected>Moyenne</option>
+              <option value="Basse">Basse</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Statut</label>
+            <select id="chapter-status-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="À réviser" selected>À réviser</option>
+              <option value="En cours">En cours</option>
+              <option value="Maîtrisé">Maîtrisé</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-chapter')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD EXERCISE ================= -->
+  <div id="modal-add-exercise" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Ajouter un exercice</h3>
+        <button onclick="closeModal('modal-add-exercise')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form onsubmit="handleAddExercise(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Matière</label>
+          <select id="exercise-subject-select" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Titre / Référence de l'exercice</label>
+          <input id="exercise-title-input" type="text" placeholder="Ex: Bac D 2024 — Exercice 2 (Suites)" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Difficulté</label>
+            <select id="exercise-level-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="Facile">Facile</option>
+              <option value="Moyen" selected>Moyen</option>
+              <option value="Type Bac">Type Bac</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Statut</label>
+            <select id="exercise-status-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="À faire" selected>À faire</option>
+              <option value="En cours">En cours</option>
+              <option value="Corrigé">Corrigé</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">Note / Lien de correction (optionnel)</label>
+          <input id="exercise-note-input" type="text" placeholder="Ex: Voir PDF Chapitre 1 ou https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"/>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-exercise')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PDF VIEWER ================= -->
+  <div id="modal-pdf-viewer" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
+    <div class="w-full max-w-5xl h-[90vh] rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="viewer-title" class="text-sm sm:text-base font-bold truncate">Aperçu PDF</h3>
+          <p id="viewer-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="viewer-open-tab" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100">
+            Nouvel onglet ↗
+          </a>
+          <button onclick="closePdfViewer()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold">✕</button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 dark:bg-slate-950 relative">
+        <iframe id="viewer-iframe" class="w-full h-full border-0" title="Lecteur PDF"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DONNÉES INITIALES (TERMINALE D — TOGO)
+    // =========================================================================
+    const SUBJECTS = [
+      { id: 'maths', name: 'Mathématiques', color: 'indigo', icon: '📐' },
+      { id: 'pc', name: 'Physique-Chimie', color: 'cyan', icon: '⚛️' },
+      { id: 'svt', name: 'SVT', color: 'emerald', icon: '🧬' },
+      { id: 'philo', name: 'Philosophie', color: 'amber', icon: '💭' },
+      { id: 'hg', name: 'Histoire-Géographie', color: 'rose', icon: '🌍' },
+      { id: 'fr', name: 'Français', color: 'violet', icon: '✍️' },
+      { id: 'en', name: 'Anglais', color: 'sky', icon: '🇬🇧' },
+    ];
+
+    const DEFAULT_CHAPTERS = [
+      { id: 'c1', subjectId: 'maths', title: 'Nombres complexes', priority: 'Haute', status: 'En cours' },
+      { id: 'c2', subjectId: 'maths', title: 'Fonctions logarithmes et exponentielles', priority: 'Haute', status: 'À réviser' },
+      { id: 'c3', subjectId: 'maths', title: 'Suites numériques & Probabilités', priority: 'Haute', status: 'Maîtrisé' },
+      { id: 'c4', subjectId: 'pc', title: 'Cinématique & Lois de Newton', priority: 'Haute', status: 'En cours' },
+      { id: 'c5', subjectId: 'pc', title: 'Acides et bases en solution aqueuse', priority: 'Haute', status: 'À réviser' },
+      { id: 'c6', subjectId: 'svt', title: 'Synthèse des protéines & Génétique', priority: 'Haute', status: 'En cours' },
+      { id: 'c7', subjectId: 'svt', title: 'Immunologie & Système nerveux', priority: 'Moyenne', status: 'À réviser' },
+      { id: 'c8', subjectId: 'philo', title: 'La conscience et l’inconscient', priority: 'Moyenne', status: 'Maîtrisé' },
+      { id: 'c9', subjectId: 'hg', title: 'Le monde de 1945 à nos jours', priority: 'Moyenne', status: 'À réviser' },
+      { id: 'c10', subjectId: 'fr', title: 'Méthodologie de la dissertation', priority: 'Moyenne', status: 'En cours' },
+      { id: 'c11', subjectId: 'en', title: 'Essay writing & Reading comprehension', priority: 'Basse', status: 'À réviser' },
+    ];
+
+    const DEFAULT_GOALS = [
+      { id: 'g1', text: '18h00 – 18h50 : Réviser les Nombres complexes (Maths) + 2 exercices', done: false },
+      { id: 'g2', text: '19h00 – 19h50 : Lire le PDF Acides et bases (Physique-Chimie)', done: false },
+      { id: 'g3', text: '20h00 – 20h30 : Revoir la fiche de Génétique (SVT)', done: false },
+    ];
+
+    const DEFAULT_EXERCISES = [
+      { id: 'e1', subjectId: 'maths', title: 'TD Nombres complexes — Forme trigonométrique', level: 'Moyen', status: 'En cours', note: 'Exos 1 à 4' },
+      { id: 'e2', subjectId: 'pc', title: 'Sujet type Bac — Dosage pH-métrique', level: 'Type Bac', status: 'À faire', note: '' },
+      { id: 'e3', subjectId: 'svt', title: 'QCM & Schéma — Traduction génétique', level: 'Facile', status: 'Corrigé', note: 'Revu en classe' },
+      { id: 'e4', subjectId: 'philo', title: 'Sujet dissertation — L’inconscient échappe-t-il à la conscience ?', level: 'Type Bac', status: 'À faire', note: 'Faire le plan détaillé' },
+    ];
+
+    // =========================================================================
+    // 2. INDEXEDDB POUR LE STOCKAGE DES FICHIERS PDF
+    // =========================================================================
+    const DB_NAME = 'StudyMasterPDF_DB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'pdfs';
+    let db = null;
+
+    function openPdfDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function savePdfToDB(record) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllPdfsFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function deletePdfFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    // =========================================================================
+    // 3. ÉTAT GLOBAL DE L'APPLICATION
+    // =========================================================================
+    let state = {
+      chapters: JSON.parse(localStorage.getItem('sm_chapters')) || DEFAULT_CHAPTERS,
+      exercises: JSON.parse(localStorage.getItem('sm_exercises')) || DEFAULT_EXERCISES,
+      goals: JSON.parse(localStorage.getItem('sm_goals')) || DEFAULT_GOALS,
+      studyMinutes: parseInt(localStorage.getItem('sm_study_minutes') || '0', 10),
+      studyDate: localStorage.getItem('sm_study_date') || new Date().toISOString().slice(0, 10),
+      pdfs: [],
+      selectedSubjectFilter: 'all',
+      selectedExerciseSubjectFilter: 'all',
+      pdfSourceType: 'local',
+      activeObjectUrl: null,
+    };
+
+    // Réinitialise le temps d'étude quotidien si on change de jour
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (state.studyDate !== todayStr) {
+      state.studyDate = todayStr;
+      state.studyMinutes = 0;
+      localStorage.setItem('sm_study_date', todayStr);
+      localStorage.setItem('sm_study_minutes', '0');
+    }
+
+    function persistMeta() {
+      localStorage.setItem('sm_chapters', JSON.stringify(state.chapters));
+      localStorage.setItem('sm_exercises', JSON.stringify(state.exercises));
+      localStorage.setItem('sm_goals', JSON.stringify(state.goals));
+      localStorage.setItem('sm_study_minutes', String(state.studyMinutes));
+      localStorage.setItem('sm_study_date', state.studyDate);
+    }
+
+    // =========================================================================
+    // 4. UTILITAIRES UI & NOTIFICATIONS
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('sm_theme', html.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return 'Lien externe';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' Ko';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' Mo';
+    }
+
+    function getSubject(id) {
+      return SUBJECTS.find(s => s.id === id) || { name: id, icon: '📘', color: 'slate' };
+    }
+
+    function getChapterTitle(id) {
+      const ch = state.chapters.find(c => c.id === id);
+      return ch ? ch.title : 'Général / Sans chapitre';
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+        btn.classList.remove('tab-active');
+        if (btn.dataset.tab === tabName) btn.classList.add('tab-active');
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'subjects') renderSubjects();
+      if (tabName === 'library') renderLibrary();
+      if (tabName === 'exercises') renderExercises();
+      if (tabName === 'goals') renderGoals();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. TABLEAU DE BORD
+    // =========================================================================
+    function renderDashboard() {
+      const total = state.chapters.length;
+      const done = state.chapters.filter(c => c.status === 'Maîtrisé').length;
+      const inProg = state.chapters.filter(c => c.status === 'En cours').length;
+      const todo = state.chapters.filter(c => c.status === 'À réviser').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('stat-progress-pct').textContent = pct + '%';
+      document.getElementById('stat-progress-bar').style.width = pct + '%';
+      document.getElementById('stat-progress-detail').textContent = `${done} sur ${total} chapitres maîtrisés`;
+      document.getElementById('stat-chapters-total').textContent = `${total} total`;
+      document.getElementById('stat-done').textContent = done;
+      document.getElementById('stat-inprogress').textContent = inProg;
+      document.getElementById('stat-todo').textContent = todo;
+      document.getElementById('stat-study-time').textContent = `${state.studyMinutes} min`;
+      document.getElementById('stat-pdf-count').textContent = state.pdfs.length;
+      const exTotal = state.exercises.length;
+      const exDone = state.exercises.filter(ex => ex.status === 'Corrigé').length;
+      document.getElementById('stat-exercises-summary').textContent = `${exDone} / ${exTotal} corrigés`;
+
+      // Liste rapide des matières
+      const subContainer = document.getElementById('dashboard-subjects-list');
+      subContainer.innerHTML = SUBJECTS.map(sub => {
+        const chs = state.chapters.filter(c => c.subjectId === sub.id);
+        const subDone = chs.filter(c => c.status === 'Maîtrisé').length;
+        const subPct = chs.length ? Math.round((subDone / chs.length) * 100) : 0;
+        const subPdfs = state.pdfs.filter(p => p.subjectId === sub.id).length;
+        return `
+          <button onclick="state.selectedSubjectFilter='${sub.id}'; switchTab('subjects');" class="text-left p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition border border-slate-200/60 dark:border-slate-700/50">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm">${sub.icon} ${sub.name}</span>
+              <span class="text-xs font-bold text-indigo-500">${subPct}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-2">
+              <div class="h-full bg-indigo-500 rounded-full" style="width:${subPct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span>${chs.length} chapitre(s)</span>
+              <span>📄 ${subPdfs} PDF</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Derniers PDF ajoutés
+      const recentContainer = document.getElementById('dashboard-recent-pdfs');
+      const recent = [...state.pdfs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
+      if (!recent.length) {
+        recentContainer.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Aucun PDF ajouté pour l'instant.<br>Clique sur "+ Ajouter" pour démarrer.</p>`;
+      } else {
+        recentContainer.innerHTML = recent.map(pdf => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${pdf.title}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${getSubject(pdf.subjectId).name}</div>
+            </div>
+            <button onclick="openPdfViewer('${pdf.id}')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-[11px] font-semibold hover:bg-indigo-700">Lire</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 6. MATIÈRES, CHAPITRES & PDF INTÉGRÉS
+    // =========================================================================
+    function renderSubjects() {
+      // Pills
+      const pillsEl = document.getElementById('subject-filter-pills');
+      pillsEl.innerHTML = `
+        <button onclick="state.selectedSubjectFilter='all'; renderSubjects();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.selectedSubjectFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">
+          Toutes
+        </button>
+        ${SUBJECTS.map(s => `
+          <button onclick="state.selectedSubjectFilter='${s.id}'; renderSubjects();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.selectedSubjectFilter === s.id ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">
+            ${s.icon} ${s.name}
+          </button>
+        `).join('')}
+      `;
+
+      const container = document.getElementById('subjects-chapters-container');
+      const filteredSubjects = state.selectedSubjectFilter === 'all'
+        ? SUBJECTS
+        : SUBJECTS.filter(s => s.id === state.selectedSubjectFilter);
+
+      container.innerHTML = filteredSubjects.map(sub => {
+        const chs = state.chapters.filter(c => c.subjectId === sub.id);
+        return `
+          <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h3 class="text-base font-extrabold flex items-center gap-2">${sub.icon} ${sub.name}</h3>
+              <button onclick="openAddPdfModal('${sub.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100">
+                + Ajouter un PDF
+              </button>
+            </div>
+            <div class="space-y-3">
+              ${chs.length ? chs.map(ch => {
+                const chPdfs = state.pdfs.filter(p => p.chapterId === ch.id);
+                const priorityBadge = ch.priority === 'Haute' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                  : ch.priority === 'Moyenne' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+                return `
+                  <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-bold text-sm">${ch.title}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${priorityBadge}">${ch.priority}</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <select onchange="updateChapterStatus('${ch.id}', this.value)" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                          <option ${ch.status === 'À réviser' ? 'selected' : ''}>À réviser</option>
+                          <option ${ch.status === 'En cours' ? 'selected' : ''}>En cours</option>
+                          <option ${ch.status === 'Maîtrisé' ? 'selected' : ''}>Maîtrisé</option>
+                        </select>
+                        <button onclick="openAddPdfModal('${sub.id}', '${ch.id}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                          + PDF
+                        </button>
+                        <button onclick="deleteChapter('${ch.id}')" title="Supprimer le chapitre" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                          🗑️
+                        </button>
+                      </div>
+                    </div>
+
+                    ${chPdfs.length ? `
+                      <div class="mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-wrap gap-2">
+                        ${chPdfs.map(pdf => `
+                          <div class="inline-flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                            <button onclick="openPdfViewer('${pdf.id}')" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                              📄 ${pdf.title}
+                            </button>
+                            <button onclick="deletePdf('${pdf.id}')" class="p-1 text-slate-400 hover:text-rose-500" title="Supprimer">✕</button>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('') : `<p class="text-xs text-slate-400 italic">Aucun chapitre dans cette matière.</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateChapterStatus(id, status) {
+      const ch = state.chapters.find(c => c.id === id);
+      if (ch) {
+        ch.status = status;
+        persistMeta();
+        renderDashboard();
+        showToast(`Statut mis à jour : ${status}`);
+      }
+    }
+
+    function deleteChapter(id) {
+      state.chapters = state.chapters.filter(c => c.id !== id);
+      persistMeta();
+      renderSubjects();
+      renderDashboard();
+      showToast('Chapitre supprimé', '🗑️');
+    }
+
+    function openAddChapterModal() {
+      const sel = document.getElementById('chapter-subject-select');
+      sel.innerHTML = SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (state.selectedSubjectFilter !== 'all') sel.value = state.selectedSubjectFilter;
+      document.getElementById('modal-add-chapter').classList.remove('hidden');
+    }
+
+    function handleAddChapter(e) {
+      e.preventDefault();
+      const newCh = {
+        id: 'c_' + Date.now(),
+        subjectId: document.getElementById('chapter-subject-select').value,
+        title: document.getElementById('chapter-title-input').value.trim(),
+        priority: document.getElementById('chapter-priority-select').value,
+        status: document.getElementById('chapter-status-select').value,
+      };
+      state.chapters.push(newCh);
+      persistMeta();
+      closeModal('modal-add-chapter');
+      e.target.reset();
+      renderSubjects();
+      renderDashboard();
+      showToast('Nouveau chapitre ajouté !');
+    }
+
+    // =========================================================================
+    // 7. GESTIONNAIRE & LECTEUR PDF
+    // =========================================================================
+    function setPdfSourceType(type) {
+      state.pdfSourceType = type;
+      const localBtn = document.getElementById('source-local-btn');
+      const linkBtn = document.getElementById('source-link-btn');
+      const localGroup = document.getElementById('pdf-local-group');
+      const linkGroup = document.getElementById('pdf-link-group');
+
+      if (type === 'local') {
+        localBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400';
+        linkBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-500';
+        localGroup.classList.remove('hidden');
+        linkGroup.classList.add('hidden');
+      } else {
+        linkBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 shadow-sm text-indigo-600 dark:text-indigo-400';
+        localBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-500';
+        linkGroup.classList.remove('hidden');
+        localGroup.classList.add('hidden');
+      }
+    }
+
+    function openAddPdfModal(subjectId = null, chapterId = null) {
+      const subSel = document.getElementById('pdf-subject-select');
+      subSel.innerHTML = SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (subjectId) subSel.value = subjectId;
+      else if (state.selectedSubjectFilter !== 'all') subSel.value = state.selectedSubjectFilter;
+
+      populatePdfChapterOptions(chapterId);
+      setPdfSourceType('local');
+      document.getElementById('pdf-title-input').value = '';
+      document.getElementById('pdf-file-input').value = '';
+      document.getElementById('pdf-url-input').value = '';
+      document.getElementById('modal-add-pdf').classList.remove('hidden');
+    }
+
+    function populatePdfChapterOptions(selectedChapterId = null) {
+      const subId = document.getElementById('pdf-subject-select').value;
+      const chSel = document.getElementById('pdf-chapter-select');
+      const chs = state.chapters.filter(c => c.subjectId === subId);
+      chSel.innerHTML = `<option value="">Général (toute la matière)</option>` +
+        chs.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+      if (selectedChapterId) chSel.value = selectedChapterId;
+    }
+
+    async function handleSavePdf(e) {
+      e.preventDefault();
+      const subjectId = document.getElementById('pdf-subject-select').value;
+      const chapterId = document.getElementById('pdf-chapter-select').value;
+      const title = document.getElementById('pdf-title-input').value.trim();
+
+      const record = {
+        id: 'pdf_' + Date.now(),
+        title,
+        subjectId,
+        chapterId,
+        createdAt: Date.now(),
+        sourceType: state.pdfSourceType,
+        size: 0,
+        blob: null,
+        url: '',
+      };
+
+      if (state.pdfSourceType === 'local') {
+        const fileInput = document.getElementById('pdf-file-input');
+        const file = fileInput.files[0];
+        if (!file) {
+          showToast('Veuillez sélectionner un fichier PDF', '⚠️');
+          return;
+        }
+        record.blob = file;
+        record.size = file.size;
+      } else {
+        const url = document.getElementById('pdf-url-input').value.trim();
+        if (!url) {
+          showToast('Veuillez saisir un lien valide', '⚠️');
+          return;
+        }
+        record.url = url;
+      }
+
+      try {
+        await savePdfToDB(record);
+        state.pdfs.push(record);
+        closeModal('modal-add-pdf');
+        renderDashboard();
+        renderSubjects();
+        renderLibrary();
+        showToast('PDF enregistré sur votre appareil !');
+      } catch (err) {
+        console.error(err);
+        showToast('Erreur lors de la sauvegarde du PDF', '❌');
+      }
+    }
+
+    async function deletePdf(id) {
+      try {
+        await deletePdfFromDB(id);
+        state.pdfs = state.pdfs.filter(p => p.id !== id);
+        renderDashboard();
+        renderSubjects();
+        renderLibrary();
+        showToast('PDF supprimé', '🗑️');
+      } catch (err) {
+        showToast('Impossible de supprimer ce PDF', '❌');
+      }
+    }
+
+    function openPdfViewer(id) {
+      const pdf = state.pdfs.find(p => p.id === id);
+      if (!pdf) return;
+
+      if (state.activeObjectUrl) {
+        URL.revokeObjectURL(state.activeObjectUrl);
+        state.activeObjectUrl = null;
+      }
+
+      let srcUrl = '';
+      if (pdf.sourceType === 'local' && pdf.blob) {
+        srcUrl = URL.createObjectURL(pdf.blob);
+        state.activeObjectUrl = srcUrl;
+      } else {
+        srcUrl = pdf.url;
+      }
+
+      document.getElementById('viewer-title').textContent = pdf.title;
+      document.getElementById('viewer-subtitle').textContent = `${getSubject(pdf.subjectId).name} • ${getChapterTitle(pdf.chapterId)}`;
+      document.getElementById('viewer-iframe').src = srcUrl;
+      document.getElementById('viewer-open-tab').href = srcUrl;
+      document.getElementById('modal-pdf-viewer').classList.remove('hidden');
+    }
+
+    function closePdfViewer() {
+      document.getElementById('modal-pdf-viewer').classList.add('hidden');
+      document.getElementById('viewer-iframe').src = '';
+      if (state.activeObjectUrl) {
+        URL.revokeObjectURL(state.activeObjectUrl);
+        state.activeObjectUrl = null;
+      }
+    }
+
+    function renderLibrary() {
+      const filterSel = document.getElementById('library-subject-filter');
+      if (filterSel.options.length <= 1) {
+        SUBJECTS.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = `${s.icon} ${s.name}`;
+          filterSel.appendChild(opt);
+        });
+      }
+
+      const query = document.getElementById('library-search').value.toLowerCase().trim();
+      const subFilter = filterSel.value;
+
+      const filtered = state.pdfs.filter(pdf => {
+        const matchSub = subFilter === 'all' || pdf.subjectId === subFilter;
+        const text = `${pdf.title} ${getSubject(pdf.subjectId).name} ${getChapterTitle(pdf.chapterId)}`.toLowerCase();
+        const matchQuery = !query || text.includes(query);
+        return matchSub && matchQuery;
+      }).sort((a, b) => b.createdAt - a.createdAt);
+
+      const grid = document.getElementById('library-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700">
+            <div class="text-4xl mb-2">📂</div>
+            <p class="font-bold text-sm mb-1">Aucun PDF trouvé</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Ajoute tes cours PDF locaux ou des liens Google Drive.</p>
+            <button onclick="openAddPdfModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Ajouter un PDF</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(pdf => `
+        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300">
+                ${getSubject(pdf.subjectId).icon} ${getSubject(pdf.subjectId).name}
+              </span>
+              <span class="text-[11px] text-slate-400">${formatSize(pdf.size)}</span>
+            </div>
+            <h3 class="font-bold text-sm mb-1">${pdf.title}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${getChapterTitle(pdf.chapterId)}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button onclick="openPdfViewer('${pdf.id}')" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              Lire le PDF
+            </button>
+            <button onclick="deletePdf('${pdf.id}')" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-500 hover:border-rose-300 transition" title="Supprimer">
+              🗑️
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7B. EXERCICES PAR MATIÈRE
+    // =========================================================================
+    function renderExercises() {
+      const pillsEl = document.getElementById('exercise-filter-pills');
+      pillsEl.innerHTML = `
+        <button onclick="state.selectedExerciseSubjectFilter='all'; renderExercises();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.selectedExerciseSubjectFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">
+          Toutes
+        </button>
+        ${SUBJECTS.map(s => `
+          <button onclick="state.selectedExerciseSubjectFilter='${s.id}'; renderExercises();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.selectedExerciseSubjectFilter === s.id ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">
+            ${s.icon} ${s.name}
+          </button>
+        `).join('')}
+      `;
+
+      const container = document.getElementById('exercises-container');
+      const subjectsToShow = state.selectedExerciseSubjectFilter === 'all'
+        ? SUBJECTS
+        : SUBJECTS.filter(s => s.id === state.selectedExerciseSubjectFilter);
+
+      container.innerHTML = subjectsToShow.map(sub => {
+        const exos = state.exercises.filter(ex => ex.subjectId === sub.id);
+        return `
+          <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h3 class="text-base font-extrabold flex items-center gap-2">${sub.icon} ${sub.name} <span class="text-xs font-semibold text-slate-400">(${exos.length})</span></h3>
+              <button onclick="openAddExerciseModal('${sub.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100">
+                + Ajouter un exercice
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${exos.length ? exos.map(ex => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-bold text-sm ${ex.status === 'Corrigé' ? 'line-through text-slate-400' : ''}">${ex.title}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${ex.level}</span>
+                    </div>
+                    ${ex.note ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">${ex.note}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <select onchange="updateExerciseStatus('${ex.id}', this.value)" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                      <option ${ex.status === 'À faire' ? 'selected' : ''}>À faire</option>
+                      <option ${ex.status === 'En cours' ? 'selected' : ''}>En cours</option>
+                      <option ${ex.status === 'Corrigé' ? 'selected' : ''}>Corrigé</option>
+                    </select>
+                    <button onclick="deleteExercise('${ex.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Supprimer">🗑️</button>
+                  </div>
+                </div>
+              `).join('') : `<p class="text-xs text-slate-400 italic">Aucun exercice enregistré pour cette matière.</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAddExerciseModal(subjectId = null) {
+      const sel = document.getElementById('exercise-subject-select');
+      sel.innerHTML = SUBJECTS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (subjectId) sel.value = subjectId;
+      else if (state.selectedExerciseSubjectFilter !== 'all') sel.value = state.selectedExerciseSubjectFilter;
+      document.getElementById('exercise-title-input').value = '';
+      document.getElementById('exercise-note-input').value = '';
+      document.getElementById('modal-add-exercise').classList.remove('hidden');
+    }
+
+    function handleAddExercise(e) {
+      e.preventDefault();
+      const exo = {
+        id: 'e_' + Date.now(),
+        subjectId: document.getElementById('exercise-subject-select').value,
+        title: document.getElementById('exercise-title-input').value.trim(),
+        level: document.getElementById('exercise-level-select').value,
+        status: document.getElementById('exercise-status-select').value,
+        note: document.getElementById('exercise-note-input').value.trim(),
+      };
+      state.exercises.push(exo);
+      persistMeta();
+      closeModal('modal-add-exercise');
+      renderExercises();
+      renderDashboard();
+      showToast('Exercice ajouté !');
+    }
+
+    function updateExerciseStatus(id, status) {
+      const ex = state.exercises.find(e => e.id === id);
+      if (ex) {
+        ex.status = status;
+        persistMeta();
+        renderExercises();
+        renderDashboard();
+        showToast(`Exercice : ${status}`);
+      }
+    }
+
+    function deleteExercise(id) {
+      state.exercises = state.exercises.filter(e => e.id !== id);
+      persistMeta();
+      renderExercises();
+      renderDashboard();
+      showToast('Exercice supprimé', '🗑️');
+    }
+
+    // =========================================================================
+    // 8. OBJECTIFS DU JOUR
+    // =========================================================================
+    function renderGoals() {
+      const done = state.goals.filter(g => g.done).length;
+      document.getElementById('goals-counter').textContent = `${done}/${state.goals.length} faits`;
+
+      const list = document.getElementById('goals-list');
+      if (!state.goals.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Aucun objectif pour aujourd'hui. Ajoute ta première tâche !</p>`;
+        return;
+      }
+
+      list.innerHTML = state.goals.map(g => `
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50">
+          <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleGoal('${g.id}')" class="w-4 h-4 rounded accent-indigo-600 shrink-0"/>
+            <span class="text-sm ${g.done ? 'line-through text-slate-400' : ''} truncate">${g.text}</span>
+          </label>
+          <button onclick="deleteGoal('${g.id}')" class="text-slate-400 hover:text-rose-500 text-sm p-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addGoal(e) {
+      e.preventDefault();
+      const input = document.getElementById('goal-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.goals.push({ id: 'g_' + Date.now(), text, done: false });
+      persistMeta();
+      input.value = '';
+      renderGoals();
+    }
+
+    function toggleGoal(id) {
+      const g = state.goals.find(x => x.id === id);
+      if (g) {
+        g.done = !g.done;
+        persistMeta();
+        renderGoals();
+      }
+    }
+
+    function deleteGoal(id) {
+      state.goals = state.goals.filter(x => x.id !== id);
+      persistMeta();
+      renderGoals();
+    }
+
+    // =========================================================================
+    // 9. MINUTEUR POMODORO (AVEC WEB AUDIO API)
+    // =========================================================================
+    let pomo = {
+      workMins: 25,
+      breakMins: 5,
+      phase: 'work', // 'work' | 'break'
+      secondsLeft: 25 * 60,
+      interval: null,
+    };
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    function updatePomoDisplay() {
+      const m = String(Math.floor(pomo.secondsLeft / 60)).padStart(2, '0');
+      const s = String(pomo.secondsLeft % 60).padStart(2, '0');
+      document.getElementById('pomo-display').textContent = `${m}:${s}`;
+      document.getElementById('pomo-phase-label').textContent = pomo.phase === 'work' ? 'Session de travail' : 'Pause bien méritée';
+    }
+
+    function setPomodoroMode(work, brk) {
+      pausePomodoro();
+      pomo.workMins = work;
+      pomo.breakMins = brk;
+      pomo.phase = 'work';
+      pomo.secondsLeft = work * 60;
+      document.querySelectorAll('.pomo-mode-btn').forEach(btn => {
+        const isActive = parseInt(btn.dataset.mode, 10) === work;
+        btn.className = isActive
+          ? 'pomo-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300'
+          : 'pomo-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+      });
+      updatePomoDisplay();
+    }
+
+    function setPomodoroPhase(phase) {
+      pausePomodoro();
+      pomo.phase = phase;
+      pomo.secondsLeft = (phase === 'work' ? pomo.workMins : pomo.breakMins) * 60;
+      updatePomoDisplay();
+    }
+
+    function startPomodoro() {
+      if (pomo.interval) return;
+      document.getElementById('pomo-start-btn').classList.add('hidden');
+      document.getElementById('pomo-pause-btn').classList.remove('hidden');
+
+      pomo.interval = setInterval(() => {
+        pomo.secondsLeft--;
+        updatePomoDisplay();
+
+        if (pomo.secondsLeft <= 0) {
+          pausePomodoro();
+          playChime();
+          if (pomo.phase === 'work') {
+            state.studyMinutes += pomo.workMins;
+            persistMeta();
+            renderDashboard();
+            showToast(`Bravo ! +${pomo.workMins} min ajoutées au tableau de bord`, '🎉');
+            setPomodoroPhase('break');
+          } else {
+            showToast('Pause terminée ! Prêt pour reprendre ?', '⏱️');
+            setPomodoroPhase('work');
+          }
+        }
+      }, 1000);
+    }
+
+    function pausePomodoro() {
+      clearInterval(pomo.interval);
+      pomo.interval = null;
+      document.getElementById('pomo-start-btn').classList.remove('hidden');
+      document.getElementById('pomo-pause-btn').classList.add('hidden');
+    }
+
+    function resetPomodoro() {
+      pausePomodoro();
+      pomo.secondsLeft = (pomo.phase === 'work' ? pomo.workMins : pomo.breakMins) * 60;
+      updatePomoDisplay();
+    }
+
+    // =========================================================================
+    // 10. INITIALISATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (localStorage.getItem('sm_theme') === 'light') {
+        document.documentElement.classList.remove('dark');
+      }
+      try {
+        await openPdfDB();
+        state.pdfs = await getAllPdfsFromDB();
+      } catch (e) {
+        console.error('IndexedDB indisponible:', e);
+      }
+      updatePomoDisplay();
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
